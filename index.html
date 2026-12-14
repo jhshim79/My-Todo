@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>나의 할 일 (My To-Do)</title>
+  <meta name="description" content="빠르게 적고 지우는 1인용 할 일 앱" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="나의 할 일" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-2: #eef2f5;
+      --ink: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-ink: #ffffff;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --star: #f59e0b;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1116;
+        --surface: #151e26;
+        --surface-2: #1e2a35;
+        --ink: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #283542;
+        --accent: #14b8a6;
+        --accent-soft: #134e4a;
+        --accent-ink: #042f2e;
+        --danger: #f87171;
+        --danger-soft: #451a1a;
+        --warn: #fbbf24;
+        --warn-soft: #422b09;
+        --star: #fbbf24;
+        --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      line-height: 1.45;
+      overscroll-behavior-y: contain;
+    }
+    body {
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: var(--shadow);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .stat .num {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .stat .lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .progress-wrap {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0f766e, #14b8a6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .todo-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .todo-item.done { opacity: 0.62; }
+    .chk-btn {
+      width: 24px; height: 24px;
+      min-width: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .todo-item.done .chk-btn {
+      background: var(--accent);
+    }
+    .todo-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .todo-title {
+      font-size: 15px;
+      font-weight: 650;
+      word-break: break-word;
+    }
+    .todo-item.done .todo-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .todo-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+      align-items: center;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .tag.overdue { background: var(--danger-soft); color: var(--danger); }
+    .tag.today { background: var(--accent-soft); color: var(--accent); }
+    .tag.high { background: var(--warn-soft); color: var(--warn); }
+    .todo-memo {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .star-btn {
+      border: none;
+      background: transparent;
+      font-size: 19px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .star-btn.on { color: var(--star); }
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 2px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+    .fab-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .fab-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+    .quick-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 15px;
+      outline: none;
+    }
+    .add-btn {
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-radius: 12px;
+      padding: 0 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 11px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); }
+    .btn.secondary { background: var(--surface-2); color: var(--ink); }
+    .btn.danger { background: var(--danger-soft); color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">✓</div>
+        <div>
+          <h1>나의 할 일</h1>
+          <p id="todayLabel"></p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="backupBtn">백업</button>
+        <button class="icon-btn" id="restoreBtn">복원</button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none" />
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="stats-row">
+        <div class="stat">
+          <div class="num" id="statTodo">0</div>
+          <div class="lbl">남은 할 일</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="statToday">0</div>
+          <div class="lbl">오늘 마감</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="statDone">0</div>
+          <div class="lbl">완료</div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <input class="search-input" id="searchInput" placeholder="할 일이나 메모 검색..." />
+    </div>
+
+    <div class="chips" id="catChips"></div>
+
+    <div class="list" id="activeList"></div>
+
+    <div class="section-hdr" id="doneToggle">
+      <span id="doneHeaderText">완료된 할 일 (0)</span>
+      <span id="doneArrow">▾</span>
+    </div>
+    <div class="list" id="doneList" style="display:none"></div>
+  </div>
+
+  <div class="fab-bar">
+    <form class="fab-inner" id="quickForm">
+      <input class="quick-input" id="quickInput" placeholder="새 할 일을 입력하고 추가..." autocomplete="off" />
+      <button type="submit" class="add-btn">추가</button>
+    </form>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-backdrop" id="catModal">
+    <div class="modal">
+      <h2>새 목록 만들기</h2>
+      <div class="field">
+        <label>목록 이름</label>
+        <input id="newCatInput" placeholder="예: 운동, 개인 프로젝트, 독서" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn secondary" id="catCancelBtn">취소</button>
+        <button class="btn primary" id="catSaveBtn">추가하기</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h2>할 일 상세 설정</h2>
+      <div class="field">
+        <label>할 일 제목</label>
+        <input id="mTitle" />
+      </div>
+      <div class="field">
+        <label>목록 (카테고리)</label>
+        <select id="mCat"></select>
+      </div>
+      <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label>마감일</label>
+          <input type="date" id="mDue" />
+        </div>
+        <div>
+          <label>우선순위</label>
+          <select id="mPrio">
+            <option value="normal">보통</option>
+            <option value="high">높음 🔥</option>
+            <option value="low">낮음</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>메모</label>
+        <textarea id="mMemo" rows="3" placeholder="세부 내용이나 참고사항"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn danger" id="mDeleteBtn">삭제</button>
+        <button class="btn secondary" id="mCancelBtn">취소</button>
+        <button class="btn primary" id="mSaveBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "jaehun_standalone_todo_v1";
+    const DEFAULT_CATS = ["프렉스 업무", "건강·운동", "가족·개인", "프로젝트1", "아이디어"];
+
+    function todayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.items)) return parsed;
+        }
+      } catch (_) {}
+      return {
+        cats: [...DEFAULT_CATS],
+        items: [
+          {
+            id: "welcome-1",
+            title: "오늘 할 일 직접 추가해 보기",
+            cat: "가족·개인",
+            due: todayStr(),
+            prio: "normal",
+            star: true,
+            done: false,
+            memo: "항목을 누르면 마감일, 우선순위, 메모를 수정할 수 있어요.",
+            createdAt: Date.now()
+          }
+        ]
+      };
+    }
+
+    let data = loadData();
+    let filter = "all"; // all | today | star | <category>
+    let showDone = false;
+    let editingId = null;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function showToast(msg) {
+      let t = document.getElementById("toast");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "toast";
+        t.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(17,24,39,0.9);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.25);transition:opacity 0.2s;pointer-events:none;";
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = "1";
+      setTimeout(() => { t.style.opacity = "0"; }, 2000);
+    }
+
+    function formatTodayKorean() {
+      const d = new Date();
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+    }
+
+    function dueBadge(due) {
+      if (!due) return null;
+      const t = todayStr();
+      if (due < t) return { text: `지연 (${due.slice(5)})`, cls: "overdue" };
+      if (due === t) return { text: "오늘 마감", cls: "today" };
+      const diff = Math.round((new Date(due) - new Date(t)) / 86400000);
+      if (diff === 1) return { text: "내일", cls: "" };
+      return { text: `D-${diff} (${due.slice(5)})`, cls: "" };
+    }
+
+    function renderChips() {
+      const chips = [
+        { id: "all", label: "전체" },
+        { id: "today", label: "오늘" },
+        { id: "star", label: "중요 ⭐" },
+        ...data.cats.map(c => ({ id: c, label: c })),
+        { id: "__add_cat__", label: "+ 목록" }
+      ];
+      const box = document.getElementById("catChips");
+      box.innerHTML = "";
+      chips.forEach(c => {
+        const b = document.createElement("button");
+        b.className = "chip" + (filter === c.id ? " active" : "");
+        b.textContent = c.label;
+        b.onclick = () => {
+          if (c.id === "__add_cat__") {
+            document.getElementById("newCatInput").value = "";
+            document.getElementById("catModal").classList.add("open");
+            return;
+          }
+          filter = c.id;
+          render();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function createTodoEl(item) {
+      const row = document.createElement("div");
+      row.className = "todo-item" + (item.done ? " done" : "");
+
+      const chk = document.createElement("button");
+      chk.className = "chk-btn";
+      chk.textContent = item.done ? "✓" : "";
+      chk.onclick = () => {
+        item.done = !item.done;
+        saveData();
+        render();
+      };
+
+      const body = document.createElement("div");
+      body.className = "todo-body";
+      body.onclick = () => openEdit(item.id);
+
+      const title = document.createElement("div");
+      title.className = "todo-title";
+      title.textContent = item.title;
+      body.appendChild(title);
+
+      const meta = document.createElement("div");
+      meta.className = "todo-meta";
+
+      const catTag = document.createElement("span");
+      catTag.className = "tag";
+      catTag.textContent = item.cat;
+      meta.appendChild(catTag);
+
+      if (item.prio === "high") {
+        const pt = document.createElement("span");
+        pt.className = "tag high";
+        pt.textContent = "높음";
+        meta.appendChild(pt);
+      }
+      const db = dueBadge(item.due);
+      if (db && !item.done) {
+        const dt = document.createElement("span");
+        dt.className = "tag " + db.cls;
+        dt.textContent = db.text;
+        meta.appendChild(dt);
+      }
+      body.appendChild(meta);
+
+      if (item.memo) {
+        const memo = document.createElement("div");
+        memo.className = "todo-memo";
+        memo.textContent = item.memo;
+        body.appendChild(memo);
+      }
+
+      const star = document.createElement("button");
+      star.className = "star-btn" + (item.star ? " on" : "");
+      star.textContent = item.star ? "★" : "☆";
+      star.onclick = () => {
+        item.star = !item.star;
+        saveData();
+        render();
+      };
+
+      row.append(chk, body, star);
+      return row;
+    }
+
+    function render() {
+      document.getElementById("todayLabel").textContent = formatTodayKorean();
+      renderChips();
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const t = todayStr();
+
+      const total = data.items.length;
+      const doneCount = data.items.filter(i => i.done).length;
+      const activeCount = total - doneCount;
+      const todayCount = data.items.filter(i => !i.done && i.due && i.due <= t).length;
+
+      document.getElementById("statTodo").textContent = activeCount;
+      document.getElementById("statToday").textContent = todayCount;
+      document.getElementById("statDone").textContent = doneCount;
+      document.getElementById("progressBar").style.width = total ? `${Math.round((doneCount / total) * 100)}%` : "0%";
+
+      const filtered = data.items.filter(i => {
+        if (filter === "today" && i.due !== t) return false;
+        else if (filter === "star" && !i.star) return false;
+        else if (!["all", "today", "star"].includes(filter) && i.cat !== filter) return false;
+
+        if (q) {
+          const hay = (i.title + " " + (i.memo || "") + " " + i.cat).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (a.star !== b.star) return a.star ? -1 : 1;
+        if (a.prio === "high" && b.prio !== "high") return -1;
+        if (b.prio === "high" && a.prio !== "high") return 1;
+        if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
+        if (a.due && !b.due) return -1;
+        if (!a.due && b.due) return 1;
+        return b.createdAt - a.createdAt;
+      });
+
+      const active = filtered.filter(i => !i.done);
+      const done = filtered.filter(i => i.done);
+
+      const activeBox = document.getElementById("activeList");
+      activeBox.innerHTML = "";
+      if (active.length === 0) {
+        const emp = document.createElement("div");
+        emp.className = "empty";
+        emp.textContent = "남은 할 일이 없어요. 아래에서 새 할 일을 추가해 보세요!";
+        activeBox.appendChild(emp);
+      } else {
+        active.forEach(i => activeBox.appendChild(createTodoEl(i)));
+      }
+
+      document.getElementById("doneHeaderText").textContent = `완료된 할 일 (${done.length})`;
+      document.getElementById("doneArrow").textContent = showDone ? "▴" : "▾";
+      const doneBox = document.getElementById("doneList");
+      doneBox.style.display = showDone ? "flex" : "none";
+      doneBox.innerHTML = "";
+      done.forEach(i => doneBox.appendChild(createTodoEl(i)));
+    }
+
+    function openEdit(id) {
+      const item = data.items.find(i => i.id === id);
+      if (!item) return;
+      editingId = id;
+      document.getElementById("mTitle").value = item.title;
+      const sel = document.getElementById("mCat");
+      sel.innerHTML = "";
+      data.cats.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      });
+      sel.value = item.cat;
+      document.getElementById("mDue").value = item.due || "";
+      document.getElementById("mPrio").value = item.prio || "normal";
+      document.getElementById("mMemo").value = item.memo || "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeEdit() {
+      editingId = null;
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    document.getElementById("quickForm").onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("quickInput");
+      const title = inp.value.trim();
+      if (!title) return;
+      const cat = !["all", "today", "star"].includes(filter) ? filter : data.cats[0];
+      data.items.unshift({
+        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title,
+        cat,
+        due: filter === "today" ? todayStr() : "",
+        prio: "normal",
+        star: filter === "star",
+        done: false,
+        memo: "",
+        createdAt: Date.now()
+      });
+      inp.value = "";
+      saveData();
+      render();
+    };
+
+    document.getElementById("searchInput").oninput = render;
+    document.getElementById("doneToggle").onclick = () => {
+      showDone = !showDone;
+      render();
+    };
+
+    document.getElementById("catCancelBtn").onclick = () => {
+      document.getElementById("catModal").classList.remove("open");
+    };
+    document.getElementById("catModal").onclick = (e) => {
+      if (e.target.id === "catModal") document.getElementById("catModal").classList.remove("open");
+    };
+    document.getElementById("catSaveBtn").onclick = () => {
+      const name = document.getElementById("newCatInput").value.trim();
+      if (!name) return;
+      if (!data.cats.includes(name)) {
+        data.cats.push(name);
+        filter = name;
+        saveData();
+      }
+      document.getElementById("catModal").classList.remove("open");
+      render();
+    };
+
+    document.getElementById("mCancelBtn").onclick = closeEdit;
+    document.getElementById("editModal").onclick = (e) => {
+      if (e.target.id === "editModal") closeEdit();
+    };
+    document.getElementById("mSaveBtn").onclick = () => {
+      const item = data.items.find(i => i.id === editingId);
+      if (!item) return;
+      const t = document.getElementById("mTitle").value.trim();
+      if (t) item.title = t;
+      item.cat = document.getElementById("mCat").value;
+      item.due = document.getElementById("mDue").value;
+      item.prio = document.getElementById("mPrio").value;
+      item.memo = document.getElementById("mMemo").value.trim();
+      saveData();
+      closeEdit();
+      render();
+    };
+    document.getElementById("mDeleteBtn").onclick = () => {
+      data.items = data.items.filter(i => i.id !== editingId);
+      saveData();
+      closeEdit();
+      render();
+    };
+
+    document.getElementById("backupBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `my-todo-backup-${todayStr()}.json`;
+      a.click();
+    };
+    document.getElementById("restoreBtn").onclick = () => {
+      document.getElementById("restoreFile").click();
+    };
+    document.getElementById("restoreFile").onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.items)) {
+            data = parsed;
+            saveData();
+            render();
+            showToast("백업 데이터를 복원했어요!");
+          }
+        } catch (_) {
+          showToast("올바른 백업 JSON 파일이 아니에요.");
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = "";
+    };
+
+    render();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
