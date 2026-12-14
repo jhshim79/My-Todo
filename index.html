@@ -525,6 +525,7 @@
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
     }
     .file-chip .chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -998,16 +999,25 @@
           cell.onclick = (e) => { e.stopPropagation(); openViewer(f); };
           strip.appendChild(cell);
         } else {
-          const chip = document.createElement("button");
-          chip.type = "button";
+          const chip = document.createElement("a");
           chip.className = "file-chip";
+          chip.href = "#";
+          chip.download = f.name || "첨부파일";
+          chip.rel = "noopener";
           const ico = document.createElement("span");
           ico.textContent = "📎";
           const nm = document.createElement("span");
           nm.className = "chip-name";
           nm.textContent = f.name || "첨부파일";
           chip.append(ico, nm);
-          chip.onclick = (e) => { e.stopPropagation(); openFile(f); };
+          // 미리 blob 주소를 받아 두면 누를 때 바로 내려받기(파일 열기)가 됩니다.
+          fileUrlFor(f.id).then((url) => {
+            if (url) { chip.href = url; chip.dataset.ready = "1"; }
+          });
+          chip.onclick = (e) => {
+            e.stopPropagation();
+            if (!chip.dataset.ready) { e.preventDefault(); openFile(f); }
+          };
           strip.appendChild(chip);
         }
       });
@@ -1041,18 +1051,27 @@
       img.removeAttribute("src");
     }
 
-    async function openFile(f) {
-      if (f.isImage) { openViewer(f); return; }
-      const blob = await getFileBlob(f.id);
-      if (!blob) { showToast("이 기기에는 원본 파일이 없어요."); return; }
-      const url = URL.createObjectURL(blob);
+    function triggerDownload(url, name, revoke) {
       const a = document.createElement("a");
       a.href = url;
-      a.download = f.name || "첨부파일";
+      a.download = name || "첨부파일";
       a.rel = "noopener";
+      a.style.display = "none";
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} a.remove(); }, 20000);
+      setTimeout(() => {
+        if (revoke) { try { URL.revokeObjectURL(url); } catch (_) {} }
+        a.remove();
+      }, 20000);
+    }
+
+    async function openFile(f) {
+      if (f.isImage) { openViewer(f); return; }
+      const cached = fileUrlCache.get(f.id);
+      if (cached) { triggerDownload(cached, f.name, false); return; }
+      const blob = await getFileBlob(f.id);
+      if (!blob) { showToast("이 기기에는 원본 파일이 없어요."); return; }
+      triggerDownload(URL.createObjectURL(blob), f.name, true);
     }
 
     // ── 피클 공유용 요약문 ─────────────────────────────────
