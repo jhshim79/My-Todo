@@ -1,6 +1,6 @@
-// 나의 할 일 - Service Worker
-// 앱 화면을 미리 캐시해 두고, 캐시에서 바로 열면서 뒤에서 새 파일로 갱신합니다.
-const CACHE_NAME = "my-todo-v1";
+// 나의 할 일 - Service Worker (v2)
+// 새 버전이 나오면 캐시를 갈아끼우고, 화면을 열 때는 네트워크에서 먼저 받아와 새 기능이 바로 보이게 합니다.
+const CACHE_NAME = "my-todo-v2";
 const SHELL = [
   "./",
   "./index.html",
@@ -11,7 +11,11 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(SHELL))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -31,6 +35,30 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // 화면(문서)은 네트워크 우선 → 새 버전이 바로 반영, 오프라인일 때만 캐시 사용
+  if (request.mode === "navigate") {
+    event.respondWith(
+      (async () => {
+        try {
+          const fresh = await fetch(request);
+          if (fresh && fresh.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put("./index.html", fresh.clone()).catch(() => {});
+          }
+          return fresh;
+        } catch (_) {
+          const cache = await caches.open(CACHE_NAME);
+          const cached =
+            (await cache.match(request, { ignoreSearch: true })) ||
+            (await cache.match("./index.html"));
+          return cached || Response.error();
+        }
+      })()
+    );
+    return;
+  }
+
+  // 그 밖의 파일(아이콘·manifest 등)은 캐시 우선 + 뒤에서 갱신
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -38,25 +66,18 @@ self.addEventListener("fetch", (event) => {
 
       const network = fetch(request)
         .then((response) => {
-          if (response && response.ok) cache.put(request, response.clone());
+          if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
           return response;
         })
         .catch(() => null);
 
       if (cached) {
-        // 캐시로 즉시 응답하고, 갱신은 뒤에서 조용히 진행
         event.waitUntil(network);
         return cached;
       }
 
       const fresh = await network;
-      if (fresh) return fresh;
-
-      if (request.mode === "navigate") {
-        const fallback = await cache.match("./index.html");
-        if (fallback) return fallback;
-      }
-      return Response.error();
+      return fresh || Response.error();
     })()
   );
 });

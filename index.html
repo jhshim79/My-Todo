@@ -102,6 +102,8 @@
     .top-actions {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
     .icon-btn {
       border: 1px solid var(--border);
@@ -394,6 +396,192 @@
     .btn.primary { background: var(--accent); color: var(--accent-ink); }
     .btn.secondary { background: var(--surface-2); color: var(--ink); }
     .btn.danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* 피클 공유 버튼 */
+    .share-btn {
+      border: none;
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+    }
+    .share-btn:active { transform: translateY(1px); }
+
+    /* 첨부 — 수정 모달 */
+    .attach-btn {
+      width: 100%;
+      border: 1px dashed var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .attach-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .attach-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .thumb {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb.thumb-missing::after {
+      content: "🖼";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      opacity: 0.45;
+    }
+    .thumb .del, .file-row .del {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.72);
+      color: #fff;
+      font-size: 11px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .file-row {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 34px 8px 10px;
+      font-size: 12px;
+    }
+    .file-row .fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-row .fsize { flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+
+    /* 첨부 — 할 일 카드 */
+    .attach-strip {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .attach-strip::-webkit-scrollbar { display: none; }
+    .card-thumb {
+      flex: 0 0 auto;
+      width: 56px;
+      height: 56px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      cursor: zoom-in;
+    }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-thumb .ph { font-size: 20px; opacity: 0.45; }
+    .file-chip {
+      flex: 0 0 auto;
+      max-width: 180px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .file-chip .chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* 전체화면 이미지 뷰어 */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      display: none;
+      grid-template-rows: auto 1fr auto;
+      z-index: 90;
+      padding: calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+    }
+    .viewer.open { display: grid; }
+    .viewer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+    }
+    .viewer-name {
+      font-size: 12px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .viewer-close {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .viewer-body {
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      overflow: auto;
+    }
+    .viewer-body img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .viewer-foot {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 12px;
+      text-align: center;
+      padding-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -407,6 +595,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button class="share-btn" id="shareBtn" title="미완료 할 일을 정리해 피클로 바로 보내기">📤 피클 공유</button>
         <button class="icon-btn" id="backupBtn">백업</button>
         <button class="icon-btn" id="restoreBtn">복원</button>
         <input type="file" id="restoreFile" accept=".json" style="display:none" />
@@ -498,6 +687,13 @@
         <label>메모</label>
         <textarea id="mMemo" rows="3" placeholder="세부 내용이나 참고사항"></textarea>
       </div>
+      <div class="field">
+        <label>사진 · 파일 첨부</label>
+        <button type="button" class="attach-btn" id="attachBtn">+ 사진/파일 첨부</button>
+        <input type="file" id="attachInput" multiple style="display:none" />
+        <div class="attach-grid" id="editAttachList"></div>
+        <div class="attach-hint">사진은 최대 1400px로 자동 축소해 저장하고, 문서·PDF·HWP 등은 원본 그대로 보관해요. (한 파일 25MB까지)</div>
+      </div>
       <div class="modal-actions">
         <button class="btn danger" id="mDeleteBtn">삭제</button>
         <button class="btn secondary" id="mCancelBtn">취소</button>
@@ -506,9 +702,463 @@
     </div>
   </div>
 
+  <!-- 사진 전체화면 보기 -->
+  <div class="viewer" id="viewerModal">
+    <div class="viewer-top">
+      <div class="viewer-name" id="viewerName"></div>
+      <button class="viewer-close" id="viewerClose">닫기 ✕</button>
+    </div>
+    <div class="viewer-body" id="viewerBody">
+      <img id="viewerImg" alt="" />
+    </div>
+    <div class="viewer-foot" id="viewerFoot"></div>
+  </div>
+
   <script>
     const STORAGE_KEY = "jaehun_standalone_todo_v1";
     const DEFAULT_CATS = ["프렉스 업무", "건강·운동", "가족·개인", "프로젝트1", "아이디어"];
+
+    // ── 첨부파일 저장소 (IndexedDB: MyTodoFilesDB) ───────────────
+    // 파일 본문은 IndexedDB에, 할 일 항목에는 메타데이터(id·name·type·size·isImage)만 둡니다.
+    const FILES_DB = "MyTodoFilesDB";
+    const FILES_STORE = "files";
+    const FILE_LS_PREFIX = "mytodo_file_";
+    const MAX_FILE_BYTES = 25 * 1024 * 1024;
+    const LS_FALLBACK_BYTES = 400 * 1024;
+    const MAX_IMAGE_DIM = 1400;
+    const JPEG_QUALITY = 0.82;
+
+    let filesDbPromise = null;
+    function filesDb() {
+      if (filesDbPromise) return filesDbPromise;
+      const opening = new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error("indexeddb-unavailable")); return; }
+        let req;
+        try { req = indexedDB.open(FILES_DB, 1); } catch (e) { reject(e); return; }
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(FILES_STORE)) db.createObjectStore(FILES_STORE, { keyPath: "id" });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error("indexeddb-open-failed"));
+        req.onblocked = () => reject(new Error("indexeddb-blocked"));
+      }).catch((err) => { filesDbPromise = null; throw err; });
+      filesDbPromise = opening;
+      return filesDbPromise;
+    }
+
+    function idbPut(rec) {
+      return filesDb().then((db) => new Promise((resolve, reject) => {
+        const tx = db.transaction(FILES_STORE, "readwrite");
+        tx.objectStore(FILES_STORE).put(rec);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      }));
+    }
+
+    function idbGet(id) {
+      return filesDb().then((db) => new Promise((resolve, reject) => {
+        const tx = db.transaction(FILES_STORE, "readonly");
+        const req = tx.objectStore(FILES_STORE).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      }));
+    }
+
+    function idbDelete(id) {
+      return filesDb().then((db) => new Promise((resolve, reject) => {
+        const tx = db.transaction(FILES_STORE, "readwrite");
+        tx.objectStore(FILES_STORE).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      }));
+    }
+
+    const fileUrlCache = new Map();
+
+    function lsGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
+    function lsSet(key, val) { try { localStorage.setItem(key, val); return true; } catch (_) { return false; } }
+    function lsRemove(key) { try { localStorage.removeItem(key); } catch (_) {} }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = String(dataUrl).split(",");
+      const head = parts[0] || "";
+      const body = parts[1] || "";
+      const mime = (head.match(/data:([^;]+)/) || [])[1] || "application/octet-stream";
+      const bin = atob(body);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result));
+        fr.onerror = () => reject(fr.error);
+        fr.readAsDataURL(blob);
+      });
+    }
+
+    function newFileId() {
+      return "f_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    // IndexedDB가 막힌 화면(샌드박스 등)에서는 작은 파일만 localStorage로 대신 보관합니다.
+    async function storeFileBlob(meta, blob) {
+      try {
+        await idbPut({ id: meta.id, name: meta.name, type: meta.type, size: meta.size, blob: blob, createdAt: Date.now() });
+        return true;
+      } catch (_) {}
+      if (blob && blob.size <= LS_FALLBACK_BYTES) {
+        try { if (lsSet(FILE_LS_PREFIX + meta.id, await blobToDataUrl(blob))) return true; } catch (_) {}
+      }
+      return false;
+    }
+
+    async function deleteFileBlob(id) {
+      const url = fileUrlCache.get(id);
+      if (url) { try { URL.revokeObjectURL(url); } catch (_) {} fileUrlCache.delete(id); }
+      lsRemove(FILE_LS_PREFIX + id);
+      try { await idbDelete(id); } catch (_) {}
+    }
+
+    async function getFileBlob(id) {
+      try {
+        const rec = await idbGet(id);
+        if (rec && rec.blob) return rec.blob;
+      } catch (_) {}
+      const d = lsGet(FILE_LS_PREFIX + id);
+      if (d) { try { return dataUrlToBlob(d); } catch (_) {} }
+      return null;
+    }
+
+    async function fileUrlFor(id) {
+      if (fileUrlCache.has(id)) return fileUrlCache.get(id);
+      const blob = await getFileBlob(id);
+      if (!blob) { fileUrlCache.set(id, null); return null; }
+      let url = null;
+      try { url = URL.createObjectURL(blob); } catch (_) { url = null; }
+      fileUrlCache.set(id, url);
+      return url;
+    }
+
+    function isImageFile(file) {
+      const t = (file && file.type) || "";
+      if (t.indexOf("image/") === 0) return true;
+      return /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test((file && file.name) || "");
+    }
+
+    function loadImageElement(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image-decode-failed")); };
+        img.src = url;
+      });
+    }
+
+    // 사진은 1400px·JPEG 0.82로 줄여 저장, 문서는 원본 그대로
+    async function prepareAttachment(file) {
+      const isImage = isImageFile(file);
+      const base = { name: file.name || "첨부파일", type: file.type || "", size: file.size, isImage: isImage };
+      if (!isImage) return Object.assign(base, { blob: file });
+      const t = file.type || "";
+      if (/svg|gif/i.test(t)) return Object.assign(base, { blob: file });
+      try {
+        const img = await loadImageElement(file);
+        const w0 = img.naturalWidth || img.width || 0;
+        const h0 = img.naturalHeight || img.height || 0;
+        if (!w0 || !h0) return Object.assign(base, { blob: file });
+        const scale = Math.min(1, MAX_IMAGE_DIM / Math.max(w0, h0));
+        if (scale >= 1 && file.size <= 900 * 1024) return Object.assign(base, { blob: file });
+        const w = Math.max(1, Math.round(w0 * scale));
+        const h = Math.max(1, Math.round(h0 * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return Object.assign(base, { blob: file });
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const blob = await new Promise((resolve) => {
+          try { canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY); } catch (_) { resolve(null); }
+        });
+        if (!blob) return Object.assign(base, { blob: file });
+        return { name: base.name, type: "image/jpeg", size: blob.size, isImage: true, blob: blob };
+      } catch (_) {
+        return Object.assign(base, { blob: file });
+      }
+    }
+
+    function formatBytes(n) {
+      if (n === null || n === undefined || n === "") return "";
+      if (n < 1024) return n + "B";
+      if (n < 1024 * 1024) return Math.round(n / 1024) + "KB";
+      return (Math.round((n / (1024 * 1024)) * 10) / 10) + "MB";
+    }
+
+    let editFiles = [];
+    let editAddedIds = new Set();
+
+    function beginEditFiles(item) {
+      editFiles = (item.files || []).map((f) => Object.assign({}, f));
+      editAddedIds = new Set();
+      renderEditAttachments();
+    }
+
+    function renderEditAttachments() {
+      const box = document.getElementById("editAttachList");
+      if (!box) return;
+      box.innerHTML = "";
+      editFiles.forEach((f) => {
+        const cell = document.createElement("div");
+        cell.className = f.isImage ? "thumb" : "file-row";
+        if (f.isImage) {
+          fileUrlFor(f.id).then((url) => {
+            if (!url) { cell.classList.add("thumb-missing"); return; }
+            const img = document.createElement("img");
+            img.alt = f.name || "사진";
+            img.src = url;
+            cell.appendChild(img);
+          });
+        } else {
+          const ico = document.createElement("span");
+          ico.textContent = "📄";
+          const nm = document.createElement("span");
+          nm.className = "fname";
+          nm.textContent = f.name || "첨부파일";
+          const sz = document.createElement("span");
+          sz.className = "fsize";
+          sz.textContent = formatBytes(f.size);
+          cell.append(ico, nm, sz);
+        }
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del";
+        del.textContent = "✕";
+        del.setAttribute("aria-label", (f.name || "첨부파일") + " 삭제");
+        del.onclick = () => {
+          editFiles = editFiles.filter((x) => x.id !== f.id);
+          renderEditAttachments();
+        };
+        cell.appendChild(del);
+        box.appendChild(cell);
+      });
+    }
+
+    async function addAttachments(fileList) {
+      const item = data.items.find((i) => i.id === editingId);
+      if (!item) return;
+      const picked = Array.from(fileList || []);
+      if (!picked.length) return;
+      let added = 0;
+      let failed = 0;
+      let tooBig = 0;
+      for (const f of picked) {
+        if (f.size > MAX_FILE_BYTES) { tooBig++; continue; }
+        const prep = await prepareAttachment(f);
+        const meta = { id: newFileId(), name: prep.name, type: prep.type, size: prep.size, isImage: !!prep.isImage };
+        const ok = await storeFileBlob(meta, prep.blob);
+        if (!ok) { failed++; continue; }
+        editFiles.push(meta);
+        editAddedIds.add(meta.id);
+        added++;
+      }
+      renderEditAttachments();
+      const msg = [];
+      if (added) msg.push("첨부 " + added + "개를 넣었어요");
+      if (tooBig) msg.push(tooBig + "개는 25MB를 넘어 제외했어요");
+      if (failed) msg.push(failed + "개는 저장 공간이 부족해 넣지 못했어요");
+      showToast(msg.length ? msg.join(" · ") : "첨부를 넣지 못했어요.");
+    }
+
+    function attachStrip(item) {
+      const strip = document.createElement("div");
+      strip.className = "attach-strip";
+      (item.files || []).forEach((f) => {
+        if (f.isImage) {
+          const cell = document.createElement("div");
+          cell.className = "card-thumb";
+          const ph = document.createElement("span");
+          ph.className = "ph";
+          ph.textContent = "🖼";
+          cell.appendChild(ph);
+          fileUrlFor(f.id).then((url) => {
+            if (!url) return;
+            const img = document.createElement("img");
+            img.alt = f.name || "사진";
+            img.src = url;
+            cell.innerHTML = "";
+            cell.appendChild(img);
+          });
+          cell.onclick = (e) => { e.stopPropagation(); openViewer(f); };
+          strip.appendChild(cell);
+        } else {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "file-chip";
+          const ico = document.createElement("span");
+          ico.textContent = "📎";
+          const nm = document.createElement("span");
+          nm.className = "chip-name";
+          nm.textContent = f.name || "첨부파일";
+          chip.append(ico, nm);
+          chip.onclick = (e) => { e.stopPropagation(); openFile(f); };
+          strip.appendChild(chip);
+        }
+      });
+      return strip;
+    }
+
+    async function openViewer(f) {
+      const url = await fileUrlFor(f.id);
+      const modal = document.getElementById("viewerModal");
+      const img = document.getElementById("viewerImg");
+      const foot = document.getElementById("viewerFoot");
+      document.getElementById("viewerName").textContent = f.name || "사진";
+      if (url) {
+        img.style.display = "block";
+        img.src = url;
+        foot.textContent = "";
+      } else {
+        img.style.display = "none";
+        img.removeAttribute("src");
+        foot.textContent = "이 기기에는 원본이 없어요. (다른 기기에서 첨부한 파일)";
+      }
+      modal.classList.add("open");
+    }
+
+    function closeViewer() {
+      const modal = document.getElementById("viewerModal");
+      if (!modal) return;
+      modal.classList.remove("open");
+      const img = document.getElementById("viewerImg");
+      img.style.display = "block";
+      img.removeAttribute("src");
+    }
+
+    async function openFile(f) {
+      if (f.isImage) { openViewer(f); return; }
+      const blob = await getFileBlob(f.id);
+      if (!blob) { showToast("이 기기에는 원본 파일이 없어요."); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = f.name || "첨부파일";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} a.remove(); }, 20000);
+    }
+
+    // ── 피클 공유용 요약문 ─────────────────────────────────
+    function dueShareText(due) {
+      if (!due) return "";
+      const t = todayStr();
+      if (due < t) return "기한 지남 (" + due + ")";
+      if (due === t) return "오늘 마감";
+      const diff = Math.round((new Date(due + "T00:00:00") - new Date(t + "T00:00:00")) / 86400000);
+      if (diff === 1) return "내일 마감 (" + due + ")";
+      return "마감 " + due + " (D-" + diff + ")";
+    }
+
+    function buildShareText() {
+      const pending = data.items.filter((i) => !i.done);
+      const head = "📋 나의 할 일 — " + formatTodayKorean();
+      if (!pending.length) return head + "\n\n남은 할 일이 없어요. 전부 끝냈습니다.";
+      const t = todayStr();
+      const overdue = pending.filter((i) => i.due && i.due < t).length;
+      const todayN = pending.filter((i) => i.due === t).length;
+
+      const lines = [head, ""];
+      let countLine = "남은 일 " + pending.length + "건";
+      if (todayN) countLine += " · 오늘 마감 " + todayN + "건";
+      if (overdue) countLine += " · 기한 지남 " + overdue + "건";
+      lines.push(countLine);
+
+      const order = new Map();
+      data.cats.forEach((c, idx) => order.set(c, idx));
+      const groups = new Map();
+      pending.forEach((i) => {
+        const key = i.cat || "기타";
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(i);
+      });
+
+      const sortItems = (a, b) => {
+        if (!!a.star !== !!b.star) return a.star ? -1 : 1;
+        if ((a.prio === "high") !== (b.prio === "high")) return a.prio === "high" ? -1 : 1;
+        if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
+        if (a.due && !b.due) return -1;
+        if (!a.due && b.due) return 1;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      };
+
+      Array.from(groups.keys())
+        .sort((a, b) => (order.has(a) ? order.get(a) : 999) - (order.has(b) ? order.get(b) : 999))
+        .forEach((cat) => {
+          lines.push("");
+          lines.push("[" + cat + "]");
+          groups.get(cat).sort(sortItems).forEach((i) => {
+            const bits = [];
+            const dt = dueShareText(i.due);
+            if (dt) bits.push(dt);
+            if (i.prio === "high") bits.push("우선순위 높음");
+            if (i.star) bits.push("중요⭐");
+            lines.push("- " + i.title + (bits.length ? " (" + bits.join(", ") + ")" : ""));
+            if (i.memo) lines.push("  · 메모: " + String(i.memo).replace(/\s*\n\s*/g, " / "));
+            if (i.files && i.files.length) lines.push("  · 첨부: " + i.files.map((f) => f.name).join(", "));
+          });
+        });
+
+      lines.push("");
+      lines.push("이 목록을 보고 오늘 처리 순서를 정리해 줘.");
+      return lines.join("\n");
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "readonly");
+      ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;";
+      document.body.appendChild(ta);
+      let ok = false;
+      try {
+        ta.focus();
+        ta.select();
+        if (ta.setSelectionRange) ta.setSelectionRange(0, text.length);
+        ok = document.execCommand("copy");
+      } catch (_) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+
+    async function shareToPickle() {
+      const text = buildShareText();
+      let copied = false;
+      try { copied = await copyText(text); } catch (_) { copied = false; }
+      if (copied) showToast("할 일 목록을 복사했어요! 피클 채팅에 붙여넣어 주세요.");
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "나의 할 일", text: text });
+          if (!copied) showToast("할 일 목록을 공유했어요.");
+          return;
+        } catch (err) {
+          // 공유를 취소했거나 이 화면에서 지원하지 않음 → 복사본 안내로 넘어감
+        }
+      }
+      if (!copied) showToast("복사에 실패했어요. 잠시 후 다시 눌러 주세요.");
+    }
 
     function todayStr() {
       const d = new Date();
@@ -661,6 +1311,10 @@
         body.appendChild(memo);
       }
 
+      if (item.files && item.files.length) {
+        body.appendChild(attachStrip(item));
+      }
+
       const star = document.createElement("button");
       star.className = "star-btn" + (item.star ? " on" : "");
       star.textContent = item.star ? "★" : "☆";
@@ -752,12 +1406,19 @@
       document.getElementById("mDue").value = item.due || "";
       document.getElementById("mPrio").value = item.prio || "normal";
       document.getElementById("mMemo").value = item.memo || "";
+      beginEditFiles(item);
       document.getElementById("editModal").classList.add("open");
     }
 
     function closeEdit() {
+      const abandoned = Array.from(editAddedIds);
+      editAddedIds = new Set();
+      editFiles = [];
+      abandoned.forEach((id) => { deleteFileBlob(id); });
       editingId = null;
       document.getElementById("editModal").classList.remove("open");
+      const box = document.getElementById("editAttachList");
+      if (box) box.innerHTML = "";
     }
 
     document.getElementById("quickForm").onsubmit = (e) => {
@@ -819,23 +1480,78 @@
       item.due = document.getElementById("mDue").value;
       item.prio = document.getElementById("mPrio").value;
       item.memo = document.getElementById("mMemo").value.trim();
+      const prevIds = (item.files || []).map((f) => f.id);
+      item.files = editFiles.map((f) => Object.assign({}, f));
+      prevIds.forEach((id) => {
+        if (!editFiles.some((f) => f.id === id)) deleteFileBlob(id);
+      });
+      editAddedIds = new Set();
       saveData();
       closeEdit();
       render();
     };
     document.getElementById("mDeleteBtn").onclick = () => {
+      const item = data.items.find((i) => i.id === editingId);
+      if (item && item.files && item.files.length) {
+        item.files.forEach((f) => { deleteFileBlob(f.id); });
+      }
       data.items = data.items.filter(i => i.id !== editingId);
       saveData();
       closeEdit();
       render();
     };
 
-    document.getElementById("backupBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `my-todo-backup-${todayStr()}.json`;
-      a.click();
+    // ── 백업 / 복원 (첨부 메타 + 가능한 범위의 파일 데이터) ──────────
+    const BACKUP_DATA_LIMIT = 25 * 1024 * 1024;
+
+    async function buildBackupPayload() {
+      const payload = {
+        app: "my-todo",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        cats: data.cats.slice(),
+        items: data.items.map((i) => Object.assign({}, i)),
+        files: [],
+        filesComplete: true
+      };
+      let total = 0;
+      for (const item of data.items) {
+        for (const f of (item.files || [])) {
+          const blob = await getFileBlob(f.id);
+          if (!blob) { payload.filesComplete = false; continue; }
+          if (total + blob.size > BACKUP_DATA_LIMIT) { payload.filesComplete = false; continue; }
+          try {
+            payload.files.push({
+              id: f.id,
+              name: f.name || "첨부파일",
+              type: f.type || blob.type || "",
+              size: f.size || blob.size,
+              isImage: !!f.isImage,
+              data: await blobToDataUrl(blob)
+            });
+            total += blob.size;
+          } catch (_) { payload.filesComplete = false; }
+        }
+      }
+      return payload;
+    }
+
+    document.getElementById("backupBtn").onclick = async () => {
+      try {
+        showToast("백업 파일을 만드는 중이에요...");
+        const payload = await buildBackupPayload();
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `my-todo-backup-${todayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        const url = a.href;
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} a.remove(); }, 20000);
+        if (!payload.filesComplete) showToast("백업했어요. 첨부 중 일부는 용량·기기 제한으로 빠졌어요.");
+      } catch (_) {
+        showToast("백업을 만들지 못했어요.");
+      }
     };
     document.getElementById("restoreBtn").onclick = () => {
       document.getElementById("restoreFile").click();
@@ -844,15 +1560,36 @@
       const f = e.target.files[0];
       if (!f) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.items)) {
-            data = parsed;
-            saveData();
-            render();
-            showToast("백업 데이터를 복원했어요!");
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.items)) throw new Error("bad-backup");
+          let restored = 0;
+          if (Array.isArray(parsed.files)) {
+            for (const ent of parsed.files) {
+              if (!ent || !ent.id || !ent.data) continue;
+              try {
+                const blob = dataUrlToBlob(ent.data);
+                const ok = await storeFileBlob({
+                  id: ent.id,
+                  name: ent.name || "첨부파일",
+                  type: ent.type || blob.type || "",
+                  size: ent.size || blob.size
+                }, blob);
+                if (ok) restored++;
+              } catch (_) {}
+            }
           }
+          const cats = (Array.isArray(parsed.cats) && parsed.cats.length) ? parsed.cats : data.cats;
+          const items = parsed.items.map((i) => Object.assign(
+            { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), prio: "normal", star: false, done: false, memo: "", createdAt: Date.now() },
+            i,
+            { files: Array.isArray(i && i.files) ? i.files : [] }
+          ));
+          data = { cats: cats, items: items };
+          saveData();
+          render();
+          showToast(restored ? `복원 완료! 첨부 ${restored}개도 함께 살렸어요.` : "백업 데이터를 복원했어요!");
         } catch (_) {
           showToast("올바른 백업 JSON 파일이 아니에요.");
         }
@@ -860,6 +1597,22 @@
       reader.readAsText(f);
       e.target.value = "";
     };
+
+    // ── 첨부 · 피클 공유 · 사진 보기 ─────────────────────
+    document.getElementById("attachBtn").onclick = () => {
+      document.getElementById("attachInput").click();
+    };
+    document.getElementById("attachInput").onchange = async (e) => {
+      const picked = e.target.files;
+      await addAttachments(picked);
+      e.target.value = "";
+    };
+    document.getElementById("shareBtn").onclick = () => { shareToPickle(); };
+    document.getElementById("viewerClose").onclick = closeViewer;
+    document.getElementById("viewerModal").onclick = (e) => {
+      if (e.target.id === "viewerModal" || e.target.id === "viewerBody") closeViewer();
+    };
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeViewer(); });
 
     render();
   </script>
